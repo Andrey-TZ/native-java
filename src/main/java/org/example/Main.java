@@ -11,6 +11,7 @@ import static java.lang.foreign.ValueLayout.*;
 public class Main {
     public static void main(String[] args) throws Throwable {
         Path path = Path.of(System.getProperty("example.library"));
+        System.out.println(System.getProperty("example.library"));
         System.out.println("Тестовая библиотека: " + path);
 
         try (var arena = Arena.ofConfined()) {
@@ -23,5 +24,19 @@ public class Main {
             double result = (double) calculate.invokeExact(2, 3.5, 4.0f);
             System.out.println("calculate(2, 3.5, 4.0f) = " + result);
         }
+
+        CLibrary clibrary = Native.load(System.getProperty("example.library"), CLibrary.class);
+
+        double result = clibrary.calculate(2, 3.5, 4.0f);
+        System.out.println("result = " + result);
+
+        System.out.println("half = " + clibrary.getHalf(4));
+    }
+
+    public interface CLibrary {
+        double calculate(int a, double b, float c);
+
+        @NativeName("half")
+        float getHalf(float value);
     }
 }
